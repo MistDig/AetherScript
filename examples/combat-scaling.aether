@@ -1,0 +1,7 @@
+feature combat-scaling version "1"
+
+on entity_damage permission "aetherscript.example.combat" {
+    if world == "minecraft:overworld" && entity_type == "PLAYER" && damage_milli > 500 {
+        set_damage_milli(500)
+    }
+}

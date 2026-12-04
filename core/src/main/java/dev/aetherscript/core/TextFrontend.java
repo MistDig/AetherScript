@@ -486,6 +486,15 @@ public final class TextFrontend {
             execution.replacementDrop = item.evaluate(execution).item();
         }
     }
+    private record SetDamage(Expression amount, Token token) implements Statement {
+        public void prepare(Execution execution) {
+            execution.step(token);
+            long value = amount.evaluate(execution).integer();
+            if (value < 0 || value > 1_000_000) throw token.error("set_damage_milli expects 0..1000000");
+            if (execution.baseDamageMilli >= 0) throw token.error("set_damage_milli may execute only once per handler");
+            execution.baseDamageMilli = value;
+        }
+    }
     private record RunOwnCommand(Token token) implements Statement {
         public void prepare(Execution execution) {
             execution.step(token);
@@ -509,6 +518,7 @@ public final class TextFrontend {
         private int blockHearts;
         private ScriptValue.ItemDescriptor replacementDrop;
         private boolean runOwnCommand;
+        private long baseDamageMilli = -1;
         void step() {
             step(null);
         }
@@ -528,7 +538,7 @@ public final class TextFrontend {
             fields.forEach((name, binding) -> execution.values.put(binding, data.fields().get(name)));
             for (Statement statement : body) statement.prepare(execution);
             return new CompiledFeature.EventResult(execution.messages, execution.eventCancelled, execution.blockHearts,
-                execution.replacementDrop, execution.runOwnCommand);
+                execution.replacementDrop, execution.runOwnCommand, execution.baseDamageMilli);
         }
     }
     private record EventProgram(CompiledFeature command, List<NativeEventHandler> handlers, String sourceHash) implements CompiledFeature.Program {
@@ -645,6 +655,7 @@ public final class TextFrontend {
         return statements.stream().map(statement -> switch (statement) {
             case BlockHearts hearts -> (Object) List.of("block_hearts", expressionDescription(hearts.count()));
             case ReplaceDrop drop -> (Object) List.of("replace_drop", expressionDescription(drop.item()));
+            case SetDamage damage -> (Object) List.of("set_damage_milli", expressionDescription(damage.amount()));
             case RunOwnCommand run -> (Object) List.of("run_self");
             case Cancel cancel -> (Object) List.of("cancel");
             case UnitCall call -> (Object) List.of("unit-call", expressionDescription(call.expression()));
@@ -916,8 +927,15 @@ public final class TextFrontend {
         }
         private Statement statement() {
             Token start = take();
-            if (eventKind != null && !List.of("let", "send", "if", "cancel", "block_hearts", "replace_drop", "run_self").contains(start.text()))
+            if (eventKind != null && !List.of("let", "send", "if", "cancel", "block_hearts", "replace_drop", "run_self", "set_damage_milli").contains(start.text()))
                 throw start.error("Unsupported statement in a synchronous event handler");
+            if (start.text().equals("set_damage_milli")) {
+                if (!"entity_damage".equals(eventKind)) throw start.error("set_damage_milli requires an entity_damage handler");
+                expect("("); Expression amount = expression(); expect(")");
+                requireType(amount, ScriptType.INTEGER, start, "set_damage_milli requires an integer");
+                capabilities.add("runtime.event.set_damage_milli");
+                lineEnd(); return new SetDamage(amount, start);
+            }
             if (start.text().equals("run_self") && eventKind != null) {
                 if (!CompiledFeature.eventCanRunCommand(eventKind) || !eventCommandAcceptsNoArguments)
                     throw start.error("run_self requires an interaction handler and a command with no required arguments in this feature");

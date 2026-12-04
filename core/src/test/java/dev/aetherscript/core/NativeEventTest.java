@@ -58,6 +58,27 @@ class NativeEventTest {
         assertThrows(ValidationException.class, () -> compile(script.replace("block_drop", "block_break")));
     }
 
+    @Test void damageOverrideIsTypedAndBounded() {
+        String script = """
+            on entity_damage permission "*" {
+                if world == "world" {
+                    set_damage_milli(damage_milli + 500)
+                }
+            }
+            """;
+        var feature = compile(script);
+        var handler = feature.program().eventHandlers().getFirst();
+        assertEquals(507, handler.evaluate(data("entity_damage", "world")).baseDamageMilli());
+        assertEquals(-1, handler.evaluate(data("entity_damage", "other")).baseDamageMilli());
+        assertTrue(feature.definition().requires().contains("runtime.event.set_damage_milli"));
+        assertThrows(ValidationException.class, () -> compile(script.replace("entity_damage", "entity_death")));
+        assertThrows(ValidationException.class, () -> compile(script.replace("damage_milli + 500", "\"half\"")));
+        for (String invalid : List.of("-1", "1000001", "500)\nset_damage_milli(600")) {
+            var invalidHandler = compile(script.replace("damage_milli + 500", invalid)).program().eventHandlers().getFirst();
+            assertThrows(ValidationException.class, () -> invalidHandler.evaluate(data("entity_damage", "world")));
+        }
+    }
+
     @Test void interactionCanQueueOnlyTheContainingCommandWithoutRequiredArguments() {
         String handler = "on block_interact permission \"*\" { run_self() }\n";
         assertThrows(ValidationException.class, () -> compile(handler));

@@ -22,8 +22,8 @@ An owner should be able to describe a Minecraft plugin to an AI, install it and 
 | 0.0.31 · Aether AI browser pilot | [Release](https://github.com/MistDig/AetherScript/releases/tag/v0.0.31) | Invite-only chat, animated cloud, scoped build and tests. Local UI and hosted Paper fixture passed. VPS deployment, live model benchmark and in-game chest and gate selection remain open. |
 | 0.0.32 · Gathering, block stations and processing | [Release artifacts](https://github.com/MistDig/AetherScript/releases/tag/v0.0.32) | Paper verified a protected node yielded no reward, a valid break yielded one custom stack, and a right-click opened the station menu. Two-input/two-output exchange preserved inventory on missing inputs or capacity. Event-driven progress, item/entity interactions and registered recipes remain open. |
 | 0.0.33 · Item, entity and player hooks | [Release artifacts](https://github.com/MistDig/AetherScript/releases/tag/v0.0.33) | Paper verified a custom key in air and on a block, NPC clicks, teleports, respawn, consumption, projectile hits, and command-label cancellation. The new hooks use local owner approval. Chat, addon-defined events, region transitions and persistent jobs remain open. |
-
 | 0.0.34 · Regions and timers | [Release artifacts](https://github.com/MistDig/AetherScript/releases/tag/v0.0.34) | Paper verified entry by walking, exit by teleport, isolated player deadlines, expiry while the server was stopped and a single claim after restart. Background jobs remain open. |
+| 0.0.35 · Combat scaling | [Release artifacts](https://github.com/MistDig/AetherScript/releases/tag/v0.0.35) | Paper verified a half-point damage cap and arena damage cancellation. The new action requires local owner approval. |
 
 ### Native gameplay expansion
 

@@ -19,10 +19,10 @@ public record CompiledFeature(Feature definition, String sourceHash, String irHa
         }
     }
     public record EventResult(List<Feature.MessageAction> messages, boolean cancelled, int blockHearts,
-                              ScriptValue.ItemDescriptor replacementDrop, boolean runOwnCommand) {
-        public EventResult(List<Feature.MessageAction> messages, boolean cancelled) { this(messages, cancelled, 0, null, false); }
+                              ScriptValue.ItemDescriptor replacementDrop, boolean runOwnCommand, long baseDamageMilli) {
+        public EventResult(List<Feature.MessageAction> messages, boolean cancelled) { this(messages, cancelled, 0, null, false, -1); }
         public EventResult(List<Feature.MessageAction> messages, boolean cancelled, int blockHearts) {
-            this(messages, cancelled, blockHearts, null, false);
+            this(messages, cancelled, blockHearts, null, false, -1);
         }
         public EventResult { messages = List.copyOf(messages); if (blockHearts < 0 || blockHearts > 100) throw new IllegalArgumentException("block hearts must be 1..100 or absent"); }
     }
@@ -41,7 +41,7 @@ public record CompiledFeature(Feature definition, String sourceHash, String irHa
         "entity_target", "player_teleport", "item_consume", "projectile_hit", "player_command");
     private static final Set<String> COMMAND_TRIGGERS = Set.of("block_interact", "item_interact", "entity_interact");
     public static final Set<String> EVENT_CAPABILITIES = java.util.stream.Stream.concat(
-        EVENT_KINDS.stream(), java.util.stream.Stream.of("cancel", "block_hearts", "replace_drop", "run_self"))
+        EVENT_KINDS.stream(), java.util.stream.Stream.of("cancel", "block_hearts", "replace_drop", "run_self", "set_damage_milli"))
         .map(kind -> "runtime.event." + kind).collect(java.util.stream.Collectors.toUnmodifiableSet());
     public static boolean cancellableEvent(String kind) { return CANCELLABLE_EVENTS.contains(kind); }
     public static boolean eventCanRunCommand(String kind) { return COMMAND_TRIGGERS.contains(kind); }

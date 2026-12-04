@@ -2,6 +2,12 @@
 
 Every published change batch receives a new version and GitHub release. Dates use Asia/Calcutta. Entries distinguish tested behavior from planned capabilities.
 
+## [0.0.35] - 2026-12-04
+
+- Added locally approved damage scaling in native `entity_damage` handlers. Scripts can calculate a new base damage in thousandths of a health point. Vanilla damage modifiers and event cancellation remain effective.
+- Added a runnable damage-cap example and version-matched syntax for AI authoring.
+- Verification: 403 Java tests passed and one was skipped. Paper 26.3 build 245 passed 13 combat and arena checks, including an exact half-point loss for an unarmored player and damage cancellation in the protected arena.
+
 ## [0.0.34] - 2026-12-04
 
 - Added successful block-coordinate movement and teleport snapshots for region entry and exit scripts.

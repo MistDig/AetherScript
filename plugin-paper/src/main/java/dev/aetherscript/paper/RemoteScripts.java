@@ -183,6 +183,7 @@ final class RemoteScripts {
         var snapshot = new CompiledFeature.EventData(kind, typed);
         List<String> messages = new ArrayList<>();
         int messageChars = 0, hearts = 0, evaluated = 0;
+        long baseDamageMilli = -1;
         boolean cancelled = false;
         for (var handler : feature.program().eventHandlers()) {
             if (!handler.kind().equals(kind)) continue;
@@ -195,12 +196,15 @@ final class RemoteScripts {
                 messages.add(message.text());
             }
             if (hearts == 0) hearts = result.blockHearts();
+            if (baseDamageMilli < 0) baseDamageMilli = result.baseDamageMilli();
             if (result.cancelled()) { cancelled = true; break; }
         }
         authorized();
-        return Map.of("simulated", true, "kind", kind, "sourceHash", feature.sourceHash(), "messages", messages,
+        var preview = new LinkedHashMap<String, Object>(Map.of("simulated", true, "kind", kind, "sourceHash", feature.sourceHash(), "messages", messages,
             "cancelled", cancelled, "hearts", cancelled ? 0 : hearts, "handlersEvaluated", evaluated,
-            "permissionModel", "Assumes the supplied snapshot reached each handler; no Bukkit permission, bypass, or world state is evaluated.");
+            "permissionModel", "Assumes the supplied snapshot reached each handler; no Bukkit permission, bypass, or world state is evaluated."));
+        if (baseDamageMilli >= 0 && !cancelled) preview.put("baseDamageMilli", baseDamageMilli);
+        return preview;
     }
     private static List<String> invocationArguments(Map<String, Object> args) {
         if (!args.containsKey("arguments")) return List.of();

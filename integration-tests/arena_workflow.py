@@ -41,6 +41,18 @@ def verify_arenas(command, check, connect, teleport, passed, repo, scripts):
     command('damage AetherHomeB 2', 'Applied')
     blue.message('Damage:')
     passed('arenas-combat-regions', 'Red cancelled damage while blue took damage.')
+    source = repo / 'examples/combat-scaling.aether'
+    (scripts / source.name).write_bytes(source.read_bytes())
+    check('combat-permit', 'ais permit combat-scaling runtime.event.entity_damage,runtime.event.set_damage_milli',
+          'CAPABILITIES_SAVED combat-scaling:')
+    check('combat-activate', 'ais reload combat-scaling', 'ACTIVE generation=')
+    command('effect give AetherHomeB minecraft:instant_health 1 5 true', 'Applied effect')
+    time.sleep(1.5)
+    command('execute if entity @a[name=AetherHomeB,nbt={Health:20.0f}] run say full-health', 'full-health')
+    command('damage AetherHomeB 2', 'Applied')
+    command('execute if entity @a[name=AetherHomeB,nbt={Health:19.5f}] run say half-point', 'half-point')
+    command('damage AetherHomeA 2', 'Target is invulnerable')
+    passed('combat-damage-override', 'Unarmored player lost exactly half a health point. Red still cancelled damage.')
     red.command('arenas red cleanup')
     red.message('Cleaned red')
     command('execute unless entity @e[type=minecraft:zombie,name="red arena boss"] run say no-red', 'no-red')

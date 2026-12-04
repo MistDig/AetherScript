@@ -242,6 +242,7 @@ final class EventRuntime implements Listener, AutoCloseable {
         Registry.Snapshot captured = indexed;
         CompiledFeature.EventData data = new CompiledFeature.EventData(kind, fields);
         int maximumHearts = 0;
+        long baseDamageMilli = -1;
         ItemStack replacementDrop = null;
         for (Subscriber subscriber : handlers) {
             CompiledFeature feature = subscriber.feature();
@@ -256,6 +257,7 @@ final class EventRuntime implements Listener, AutoCloseable {
                 CompiledFeature.EventResult result = handler.evaluate(data);
                 if (result.cancelled() && event != null) event.setCancelled(true);
                 if (maximumHearts == 0) maximumHearts = result.blockHearts();
+                if (baseDamageMilli < 0) baseDamageMilli = result.baseDamageMilli();
                 if (replacementDrop == null && !result.cancelled() && event instanceof BlockDropItemEvent
                     && result.replacementDrop() != null && dropStack != null)
                     replacementDrop = dropStack.apply(result.replacementDrop(), feature.definition().id());
@@ -265,6 +267,9 @@ final class EventRuntime implements Listener, AutoCloseable {
             } catch (RuntimeException failure) {
                 report(feature.definition().id(), kind, failure);
             }
+        }
+        if (baseDamageMilli >= 0 && event instanceof EntityDamageEvent damage && !damage.isCancelled()) {
+            damage.setDamage(baseDamageMilli / 1000.0);
         }
         if (replacementDrop != null && event instanceof BlockDropItemEvent drop && !drop.isCancelled() && !drop.getItems().isEmpty()) {
             var items = drop.getItems();
