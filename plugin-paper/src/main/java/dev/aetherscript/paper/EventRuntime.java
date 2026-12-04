@@ -117,6 +117,25 @@ final class EventRuntime implements Listener, AutoCloseable {
         fields.put("cause", text(event.getCause().name()));
         dispatch("player_teleport", event.getPlayer(), fields, event);
     }
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void move(PlayerMoveEvent event) {
+        if (!(event instanceof PlayerTeleportEvent)) boundary(event);
+    }
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void teleportBoundary(PlayerTeleportEvent event) { boundary(event); }
+
+    private void boundary(PlayerMoveEvent event) {
+        if (!interested("player_block_move")) return;
+        Location from = event.getFrom(), to = event.getTo();
+        if (to == null || from.getWorld() == to.getWorld() && from.getBlockX() == to.getBlockX()
+            && from.getBlockY() == to.getBlockY() && from.getBlockZ() == to.getBlockZ()) return;
+        var fields = locationFields(event.getPlayer(), to);
+        fields.put("from_world", text(from.getWorld().getKey().toString()));
+        fields.put("from_x", integer(from.getBlockX()));
+        fields.put("from_y", integer(from.getBlockY()));
+        fields.put("from_z", integer(from.getBlockZ()));
+        dispatch("player_block_move", event.getPlayer(), fields, null);
+    }
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void projectileHit(ProjectileHitEvent event) {
         if (!(event.getEntity().getShooter() instanceof Player player) || !interested("projectile_hit")) return;

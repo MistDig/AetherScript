@@ -1,0 +1,31 @@
+feature persistent-batch version "1.0.0"
+command batchtimer permission "aetherscript.example.batchtimer" sender player {
+  arg action: text = "check"
+  arg seconds: integer = 60
+  if action == "start" {
+    if timer_start("batch", seconds) {
+      send "Batch started."
+    } else {
+      send "A batch already exists."
+    }
+  } else {
+    if action == "claim" {
+      if timer_claim("batch") {
+        send "Batch finished."
+      } else {
+        send "No due batch."
+      }
+    } else {
+      let remaining = timer_remaining("batch")
+      if remaining < 0 {
+        send "No batch."
+      } else {
+        if remaining == 0 {
+          send "Batch is ready."
+        } else {
+          send text(remaining) + " seconds remaining."
+        }
+      }
+    }
+  }
+}

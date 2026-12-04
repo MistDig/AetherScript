@@ -2,6 +2,13 @@
 
 Every published change batch receives a new version and GitHub release. Dates use Asia/Calcutta. Entries distinguish tested behavior from planned capabilities.
 
+## [0.0.34] - 2026-12-04
+
+- Added successful block-coordinate movement and teleport snapshots for region entry and exit scripts.
+- Added durable per-player deadlines with start, remaining-time, and one-time claim operations. Deadlines do not execute background jobs.
+- Added runnable region and timer examples with local owner approval.
+- Verification: 402 Java tests passed and one was skipped. Paper 26.3 build 245 passed all 11 region and timer checks, including offline expiry and one-time claim after restart. Packaged MCP and documentation checks passed.
+
 ## [0.0.33] - 2026-11-25
 
 - Added main-hand item and entity interactions. Handlers can use a feature-owned item ID or an entity snapshot to start their own feature's command.

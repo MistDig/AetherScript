@@ -1,4 +1,4 @@
-AetherScript 0.0.33
+AetherScript 0.0.34
 
 # AetherScript AI quickstart
 

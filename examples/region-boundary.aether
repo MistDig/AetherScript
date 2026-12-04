@@ -1,0 +1,12 @@
+feature region-boundary version "1.0.0"
+on player_block_move permission "*" {
+  let before = from_world == "minecraft:overworld" && from_x >= 0 && from_x < 16 && from_z >= 0 && from_z < 16
+  let here = world == "minecraft:overworld" && x >= 0 && x < 16 && z >= 0 && z < 16
+  if here && !before {
+    send "Entered the gathering zone."
+  } else {
+    if before && !here {
+      send "Left the gathering zone."
+    }
+  }
+}

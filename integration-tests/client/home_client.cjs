@@ -48,6 +48,12 @@ readline.createInterface({ input: process.stdin }).on('line', line => {
     const request = JSON.parse(line)
     if (request.op === 'quit') { client.end('test complete'); return }
     if (request.op === 'position') { emit('position_snapshot', { id: request.id, ...position }); return }
+    if (ready && request.op === 'move' && [request.x, request.y, request.z].every(Number.isFinite)) {
+      const { x, y, z } = request
+      Object.assign(position, { x, y, z })
+      client.write('position', { x, y, z, flags: { onGround: true, hasHorizontalCollision: false } })
+      return
+    }
     if (ready && request.op === 'use_item') {
       client.write('use_item', { hand: 'main_hand', sequence: ++sequence, rotation: { x: position.yaw, y: position.pitch } })
       return

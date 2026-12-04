@@ -12,6 +12,12 @@ public final class StandardCallables {
         add(registry, "state.own.get_location", "state_get_location", List.of(ScriptType.TEXT), ScriptType.optional(ScriptType.LOCATION), ASYNC_IO, "state.own", "Read an optional location owned by this feature and player.");
         add(registry, "state.own.put_location", "state_put_location", List.of(ScriptType.TEXT, ScriptType.LOCATION), ScriptType.UNIT, ASYNC_IO, "state.own", "Durably store a location owned by this feature and player.");
         add(registry, "scheduler.delay", "delay", List.of(ScriptType.INTEGER), ScriptType.UNIT, PAPER_MAIN, "scheduler.delay", "Resume after a bounded number of server ticks.");
+        add(registry, "scheduler.persistent.start", "timer_start", List.of(ScriptType.TEXT, ScriptType.INTEGER),
+            ScriptType.BOOLEAN, ASYNC_IO, "scheduler.persistent", "Start a feature/player/key deadline lasting 1..31536000 seconds. Pending and unclaimed due timers cannot be replaced.");
+        add(registry, "scheduler.persistent.remaining", "timer_remaining", List.of(ScriptType.TEXT), ScriptType.INTEGER,
+            ASYNC_IO, "scheduler.persistent", "Return -1 if absent or claimed, 0 if due, or positive rounded-up seconds remaining.");
+        add(registry, "scheduler.persistent.claim", "timer_claim", List.of(ScriptType.TEXT), ScriptType.BOOLEAN,
+            ASYNC_IO, "scheduler.persistent", "Consume a due deadline once; returns false for missing, active, or already claimed deadlines. Does not deliver rewards itself.");
         add(registry, "player.teleport.self", "teleport_self", List.of(ScriptType.LOCATION), ScriptType.UNIT, PAPER_MAIN, "player.teleport.self", "Teleport only the invoking player to a validated location.");
         add(registry, "state.own.save", "state_save", List.of(ScriptType.TEXT, ScriptType.UNIT), ScriptType.UNIT, ASYNC_IO, "state.own", "Save a bounded typed value T for this feature/player; T is inferred from argument 2. Unit is not persistable.");
         add(registry, "state.own.load", "state_load", List.of(ScriptType.TEXT, ScriptType.UNIT), ScriptType.UNIT, ASYNC_IO, "state.own", "Load a bounded typed value T, inferred from fallback argument 2; missing returns fallback and a stored type mismatch fails.");

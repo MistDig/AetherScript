@@ -172,6 +172,7 @@ final class GameplayRuntime implements AutoCloseable, Listener {
     private final PaperAddons addons;
     private final PaperExternalIntegrations integrations;
     private volatile KitCooldowns kitCooldowns;
+    private PlayerTimers timers;
     private volatile SQLiteVariables state; // Accessed by the single existing plugin I/O worker.
     private volatile SQLiteVariables sharedState;
 
@@ -382,6 +383,8 @@ final class GameplayRuntime implements AutoCloseable, Listener {
                     });
                     yield await(done, task::cancel);
                 }
+                case "scheduler.persistent.start", "scheduler.persistent.remaining", "scheduler.persistent.claim" ->
+                    timer(descriptor.id(), values);
                 case "player.teleport.self" -> {
                     ScriptValue.LocationSnapshot target = values.getFirst().location(); LocationCodec.bounded(target);
                     // Load chunks asynchronously, then guard again immediately before the actual teleport.
@@ -562,6 +565,34 @@ final class GameplayRuntime implements AutoCloseable, Listener {
             try { return LocationCodec.decode(text); }
             catch (java.io.IOException | IllegalArgumentException invalid) { throw error("STATE_TYPE_MISMATCH: expected a legacy location snapshot"); }
         }
+        private ScriptValue timer(String operation, List<ScriptValue> values) throws Exception {
+            PersistentVariables.Key key;
+            try { key = new PersistentVariables.Key(feature.definition().id(), actor, values.getFirst().text()); }
+            catch (IllegalArgumentException invalid) { throw error("TIMER_KEY_INVALID: use a lowercase name up to 64 characters"); }
+            long seconds = values.size() == 2 ? values.get(1).integer() : 0;
+            if (operation.equals("scheduler.persistent.start") && (seconds < 1 || seconds > 31_536_000))
+                throw error("TIMER_DURATION_LIMIT: expected 1..31536000 seconds");
+            var result = new CompletableFuture<ScriptValue>();
+            try {
+                io.execute(() -> {
+                    try {
+                        main.call(() -> { player(); return null; });
+                        if (timers == null) timers = new PlayerTimers(stateDirectory);
+                        long now = System.currentTimeMillis();
+                        var value = switch (operation) {
+                            case "scheduler.persistent.start" -> new ScriptValue(ScriptType.BOOLEAN, timers.start(key, now, seconds));
+                            case "scheduler.persistent.remaining" -> new ScriptValue(ScriptType.INTEGER, timers.remaining(key, now));
+                            case "scheduler.persistent.claim" -> new ScriptValue(ScriptType.BOOLEAN, timers.claim(key, now));
+                            default -> throw error("UNSUPPORTED_HOST_OPERATION");
+                        };
+                        result.complete(value);
+                    } catch (ValidationException failure) { result.completeExceptionally(failure); }
+                    catch (Exception failure) { result.completeExceptionally(error("TIMER_STORAGE_UNAVAILABLE")); }
+                });
+            } catch (RejectedExecutionException failure) { throw error("RUNTIME_BUSY: timer worker is full"); }
+            return await(result, () -> {});
+        }
+
         ScriptValue state(String operation, List<ScriptValue> values) throws Exception {
             String name = values.getFirst().text();
             PersistentVariables.Key key;
@@ -648,6 +679,7 @@ final class GameplayRuntime implements AutoCloseable, Listener {
                 if (io.awaitTermination(6, TimeUnit.SECONDS)) {
                     if (state != null) state.close();
                     if (kitCooldowns != null) kitCooldowns.close();
+                    if (timers != null) timers.close();
                     if (sharedState != null) sharedState.close();
                 }
                 else plugin.getLogger().warning("Player-state worker has not stopped; storage close deferred to process shutdown.");

@@ -35,7 +35,7 @@ public record CompiledFeature(Feature definition, String sourceHash, String irHa
     private static final Set<String> EVENT_KINDS = Set.of(
         "join", "quit", "block_break", "block_place", "block_drop", "block_interact", "item_interact", "entity_interact",
         "entity_damage", "entity_death", "entity_target", "player_respawn", "player_teleport", "item_consume", "projectile_hit",
-        "player_command");
+        "player_command", "player_block_move");
     private static final Set<String> CANCELLABLE_EVENTS = Set.of(
         "block_break", "block_place", "block_drop", "block_interact", "item_interact", "entity_interact", "entity_damage",
         "entity_target", "player_teleport", "item_consume", "projectile_hit", "player_command");
@@ -68,12 +68,18 @@ public record CompiledFeature(Feature definition, String sourceHash, String irHa
             fields.put("item_type", ScriptType.TEXT);
             fields.put("item_id", ScriptType.TEXT);
         }
-        if (kind.equals("player_respawn") || kind.equals("player_teleport") || kind.equals("projectile_hit")) {
+        if (kind.equals("player_respawn") || kind.equals("player_teleport") || kind.equals("projectile_hit") || kind.equals("player_block_move")) {
             fields.put("x", ScriptType.INTEGER); fields.put("y", ScriptType.INTEGER); fields.put("z", ScriptType.INTEGER);
         }
         if (kind.equals("player_teleport")) {
             fields.put("from_world", ScriptType.TEXT);
             fields.put("cause", ScriptType.TEXT);
+        }
+        if (kind.equals("player_block_move")) {
+            fields.put("from_world", ScriptType.TEXT);
+            fields.put("from_x", ScriptType.INTEGER);
+            fields.put("from_y", ScriptType.INTEGER);
+            fields.put("from_z", ScriptType.INTEGER);
         }
         if (kind.equals("projectile_hit")) {
             fields.put("projectile_type", ScriptType.TEXT);

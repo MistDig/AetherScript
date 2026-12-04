@@ -34,6 +34,8 @@
     "runtime.event.item_consume",
     "runtime.event.projectile_hit",
     "runtime.event.player_command",
+    "runtime.event.player_block_move",
+    "scheduler.persistent",
     "scheduler.repeat",
     "world.block.write",
     "world.read",
@@ -259,6 +261,8 @@
       "runtime.event.item_consume",
       "runtime.event.projectile_hit",
       "runtime.event.player_command",
+      "runtime.event.player_block_move",
+      "scheduler.persistent",
       "scheduler.repeat",
       "world.block.write",
       "world.read",
@@ -358,7 +362,8 @@
       "player_teleport",
       "item_consume",
       "projectile_hit",
-      "player_command"
+      "player_command",
+      "player_block_move"
     ],
     "snapshotFields": {
       "all": {
@@ -398,7 +403,7 @@
         "item_type": "text",
         "item_id": "text"
       },
-      "player_respawn/player_teleport/projectile_hit": {
+      "player_respawn/player_teleport/projectile_hit/player_block_move": {
         "x": "integer",
         "y": "integer",
         "z": "integer"
@@ -414,6 +419,12 @@
       },
       "player_command": {
         "command_name": "text"
+      },
+      "player_block_move": {
+        "from_world": "text",
+        "from_x": "integer",
+        "from_y": "integer",
+        "from_z": "integer"
       }
     },
     "permissions": "Explicit permission required. \"*\" applies to every player; optional bypass skips the handler when the player holds that permission. Checks use the event player.",
@@ -450,7 +461,8 @@
       "runtime.event.player_teleport",
       "runtime.event.item_consume",
       "runtime.event.projectile_hit",
-      "runtime.event.player_command"
+      "runtime.event.player_command",
+      "runtime.event.player_block_move"
     ],
     "limits": {
       "handlersPerFeature": 16,

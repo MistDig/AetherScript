@@ -435,6 +435,16 @@ For processing with several ingredients and outputs, use [processing-station.aet
 
 Use `on item_interact` for a main-hand key or tool and `on entity_interact` for a right-click on an NPC. Match the item ID or entity coordinates, then use `run_self()` to open the menu from that feature's command. The same local permission, revision, and cancellation checks apply as for a block station.
 
+### Region boundaries and timers (0.0.34)
+
+Use `on player_block_move` to compare the player's previous block coordinates with their destination. Moving across block coordinates or teleporting can trigger an entry or exit message. Turning in place does not. The example region covers X and Z coordinates 0 through 15 in the overworld. Install `region-boundary.aether`, run `ais permit region-boundary runtime.event.player_block_move` in the Paper console, and reload the feature.
+
+Install `persistent-batch.aether`, run `ais permit persistent-batch scheduler.persistent`, and reload the feature. Players with `aetherscript.example.batchtimer` can enter `/batchtimer start 60`, check with `/batchtimer`, then enter `/batchtimer claim` once the deadline is due. The deadline keeps counting down while the player or server is offline. Claiming consumes the deadline. To give a reward, the script must run a separate action, which has its own failure behavior.
+
+- `timer_start(name, seconds)` returns whether it created a new deadline.
+- `timer_remaining(name)` returns rounded-up seconds, zero when due, and minus one when absent or claimed.
+- `timer_claim(name)` returns whether it consumed a due deadline.
+
 Scripts can also react to a player's teleport and respawn, an item finishing consumption, and a player-fired projectile hitting a target. The optional `player_command` handler can cancel a named command. It receives the command label without arguments and leaves `/ais` available to administrators. Read the [example](https://github.com/MistDig/AetherScript/blob/v0.0.33/examples/interaction-hooks.aether) and approve each `runtime.event.<id>` locally before activating the script.
 
 Native files support `on join`, `on quit`, `on block_break` and `on block_place`. A feature may contain only events, or an optional command followed by handlers. Each handler requires an explicit `permission`; `"*"` includes every player. Optional `bypass "permission.node"` skips holders of that node.

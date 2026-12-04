@@ -540,6 +540,12 @@ Every handler receives immutable `player_name`, `player_uuid` and `world` text v
 
 These hooks require matching `runtime.event.<id>` approval in the owner console. Ignoring command arguments prevents scripts from reading passwords or other tokens typed to another plugin. Test the specific labels and aliases you intend to restrict. See `examples/interaction-hooks.aether`.
 
+### Region boundaries and persistent timers (0.0.34)
+
+`on player_block_move` observes successful movement into a different block coordinate, including teleports. It supplies destination `world`, `x`, `y`, `z` and origin `from_world`, `from_x`, `from_y`, `from_z`. Compare membership before and after to detect entry or exit. It ignores same-block orientation changes and requires local `runtime.event.player_block_move` approval. See `examples/region-boundary.aether`.
+
+`timer_start(name, seconds)`, `timer_remaining(name)`, and `timer_claim(name)` share the local `scheduler.persistent` capability. A fixed key belongs to the invoking player and feature. An existing unclaimed deadline cannot be replaced. Remaining time is rounded up in seconds, with zero for due and minus one for absent or claimed. A due deadline can be consumed once. Deadlines survive logout and restart. They do not run a script in the background or deliver a reward by themselves. See `examples/persistent-batch.aether`.
+
 Paper invokes handlers synchronously on its main thread. Block listeners use HIGHEST priority and skip events already cancelled by another plugin. AetherScript cancellation only sets the event's cancelled state; it never clears another cancellation. Active-revision subscriptions are replaced or removed during reload, rollback, disable and shutdown. Each handler infers `runtime.event.<id>`; `cancel` additionally requires `runtime.event.cancel`. The owner approves these with console `ais permit` or fresh hosted browser approval for join, quit, block break, block place and cancellation. Older grants keep their original scope. Sending also requires `runtime.message.send`. The hosted `aether_events_preview` tool can simulate a typed snapshot. Test actual gameplay and permissions on Paper.
 
 ### Starter world protection
